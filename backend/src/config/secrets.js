@@ -37,6 +37,23 @@ async function accessGcpSecret(client, projectId, secretName) {
 }
 
 /**
+ * Builds a normalized, deduplicated CORS origin allowlist from CLIENT_URL / CLIENT_ORIGIN,
+ * always keeping http://localhost:5173 allowed for local development.
+ */
+function buildClientOrigins() {
+  const raw = [process.env.CLIENT_URL, process.env.CLIENT_ORIGIN]
+    .filter(Boolean)
+    .join(',');
+
+  const parsed = raw
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  return Array.from(new Set([...parsed, 'http://localhost:5173']));
+}
+
+/**
  * Loads application configuration and secrets once at startup.
  * Never logs raw secret values.
  * @returns {Promise<object>} Loaded runtime configuration
@@ -104,10 +121,7 @@ async function loadSecrets() {
     throw new Error('JWT_SECRET must be at least 16 characters long in production.');
   }
 
-  const clientOrigins = (process.env.CLIENT_ORIGIN || process.env.CLIENT_URL || 'http://localhost:5173')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+  const clientOrigins = buildClientOrigins();
 
   cachedConfig = {
     nodeEnv,
@@ -138,10 +152,7 @@ function getConfig() {
   return {
     nodeEnv: process.env.NODE_ENV || 'development',
     port: Number(process.env.PORT) || 5000,
-    clientOrigins: (process.env.CLIENT_ORIGIN || process.env.CLIENT_URL || 'http://localhost:5173')
-      .split(',')
-      .map((origin) => origin.trim())
-      .filter(Boolean),
+    clientOrigins: buildClientOrigins(),
     mongoUri: process.env.MONGO_URI || '',
     jwtSecret: process.env.JWT_SECRET || '',
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',

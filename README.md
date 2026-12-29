@@ -4,6 +4,16 @@ A production-grade, responsive, multi-user **Task Management Application** built
 
 ---
 
+## Live Demo
+
+| Service | URL |
+| --- | --- |
+| **Frontend (Vercel)** | _Add deployed URL here (e.g. `https://taskflow.vercel.app`)_ |
+| **Backend API (Render)** | _Add deployed URL here (e.g. `https://taskflow-api.onrender.com/api`)_ |
+| **Swagger Docs** | _Add deployed URL here (e.g. `https://taskflow-api.onrender.com/api-docs`)_ |
+
+---
+
 ## Features
 
 - **Multi-User Authentication (JWT + bcryptjs):** Registration, login, protected routes, persistent session verification on reload, and automatic `401` logout/redirect.
@@ -57,6 +67,8 @@ task-manager/
 │   │   │   └── taskValidator.js      # Zod task schemas
 │   │   └── app.js                    # Express app setup
 │   ├── server.js                     # Entry point & graceful shutdown
+│   ├── Dockerfile                    # Production Node 20 Alpine image
+│   ├── .dockerignore
 │   ├── .env.example
 │   └── package.json
 ├── frontend/
@@ -85,6 +97,10 @@ task-manager/
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
+│   ├── Dockerfile                    # Multi-stage Vite build + Nginx SPA server
+│   ├── nginx.conf                    # SPA fallback routing for Nginx
+│   ├── vercel.json                   # SPA rewrite rules for Vercel
+│   ├── .dockerignore
 │   ├── .env.example
 │   ├── index.html
 │   ├── tailwind.config.js
@@ -96,6 +112,7 @@ task-manager/
 │   ├── ARCHITECTURE.md               # System diagram, security & error handling
 │   ├── STATE_MANAGEMENT.md           # Zustand design, state shapes & data flow
 │   └── postman_collection.json       # Importable Postman v2.1 collection
+├── docker-compose.yml                # Full stack (MongoDB + Backend + Frontend)
 ├── .gitignore
 └── README.md
 ```
@@ -149,7 +166,7 @@ cp .env.example .env
 | --- | --- | --- | --- |
 | `NODE_ENV` | No | `development` | Runtime mode (`development`, `production`, `test`) |
 | `PORT` | No | `5000` | Port for the Express HTTP server |
-| `CLIENT_ORIGIN` | No | `http://localhost:5173` | Allowed CORS origin(s), comma-separated (`CLIENT_URL` is also supported as a fallback) |
+| `CLIENT_URL` | No | `http://localhost:5173` | Allowed frontend origin(s) for CORS (`CLIENT_ORIGIN` is also supported; `http://localhost:5173` is always included) |
 | `MONGO_URI` | Yes (local mode) | — | MongoDB connection URI (local or Atlas) |
 | `JWT_SECRET` | Yes (local mode) | — | Secret key used to sign/verify JWT tokens (use 32+ random characters) |
 | `JWT_EXPIRES_IN` | No | `7d` | Token lifetime (e.g., `1d`, `7d`) |
@@ -162,7 +179,7 @@ cp .env.example .env
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `VITE_API_BASE_URL` | No | `http://localhost:5000/api` | Base URL for backend REST API |
+| `VITE_API_URL` | No | `http://localhost:5000/api` | Base URL for backend REST API (`VITE_API_BASE_URL` is also supported as a fallback) |
 | `VITE_APP_NAME` | No | `TaskFlow` | Display name for the frontend app |
 
 > **Never commit `.env` files or GCP service account JSON keys.** All sensitive files are excluded in `.gitignore`.
@@ -245,6 +262,41 @@ cd frontend
 npm run build    # Outputs optimized assets to frontend/dist/
 npm run preview  # Preview the production bundle locally
 ```
+
+---
+
+## Docker Setup
+
+Run the complete stack (MongoDB 7 + Express API + Nginx-served React frontend) with a single command using [`docker-compose.yml`](docker-compose.yml):
+
+```bash
+# Optionally export strong secrets or place them in a local .env (never commit it)
+export JWT_SECRET="replace_with_a_strong_random_secret_min_32_chars"
+docker compose up --build
+```
+
+- **Frontend:** `http://localhost:5173`
+- **Backend API:** `http://localhost:5000/api`
+- **Swagger UI:** `http://localhost:5000/api-docs`
+
+To stop containers:
+```bash
+docker compose down
+```
+
+---
+
+## Deployment (Render + Vercel)
+
+### Backend on Render
+1. Create a new **Web Service** pointing to this repository with **Root Directory:** `backend`.
+2. **Build Command:** `npm install` | **Start Command:** `npm start`
+3. Set environment variables: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_URL=https://<your-vercel-domain>`.
+
+### Frontend on Vercel
+1. Import this repository with **Root Directory:** `frontend` (Vite preset auto-detected).
+2. Set environment variable: `VITE_API_URL=https://<your-render-service>.onrender.com/api`.
+3. [`frontend/vercel.json`](frontend/vercel.json) handles SPA rewrites so refreshing `/dashboard`, `/tasks`, or `/profile` never returns a 404.
 
 ---
 

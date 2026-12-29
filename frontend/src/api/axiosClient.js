@@ -9,7 +9,11 @@ import axios from 'axios';
 
 export const AUTH_TOKEN_KEY = 'tm_auth_token';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const rawApiUrl =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  'http://localhost:5000/api';
+const API_BASE_URL = rawApiUrl.replace(/\/+$/, '');
 
 let unauthorizedHandler = null;
 
