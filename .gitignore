@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables & secrets (keep .env.example files tracked)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# GCP service account keys & cloud credentials
+*service-account*.json
+*service_account*.json
+*gcp-key*.json
+*gcp_key*.json
+*credentials*.json
+*-key.json
+*-private-key.json
+*.pem
+*.key
+
+# Build outputs
+dist/
+**/dist/
+build/
+**/build/
+
+# Logs
+logs/
+**/logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Coverage & testing
+coverage/
+**/coverage/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
