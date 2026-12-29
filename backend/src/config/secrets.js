@@ -37,8 +37,17 @@ async function accessGcpSecret(client, projectId, secretName) {
 }
 
 /**
- * Builds a normalized, deduplicated CORS origin allowlist from CLIENT_URL / CLIENT_ORIGIN,
- * always keeping http://localhost:5173 allowed for local development.
+ * Default allowed CORS origins (explicit allowlist — never wildcard with credentials).
+ * Additional production origins can be supplied via CLIENT_URL or CLIENT_ORIGIN.
+ */
+const DEFAULT_ALLOWED_ORIGINS = [
+  'http://localhost:5173',
+  'https://taskflow-app-mnw1.onrender.com',
+];
+
+/**
+ * Builds a normalized, deduplicated CORS origin allowlist from CLIENT_URL / CLIENT_ORIGIN
+ * merged with DEFAULT_ALLOWED_ORIGINS.
  */
 function buildClientOrigins() {
   const raw = [process.env.CLIENT_URL, process.env.CLIENT_ORIGIN]
@@ -50,7 +59,7 @@ function buildClientOrigins() {
     .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
-  return Array.from(new Set([...parsed, 'http://localhost:5173']));
+  return Array.from(new Set([...parsed, ...DEFAULT_ALLOWED_ORIGINS]));
 }
 
 /**
