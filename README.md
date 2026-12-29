@@ -8,9 +8,9 @@ A production-grade, responsive, multi-user **Task Management Application** built
 
 | Service | URL |
 | --- | --- |
-| **Frontend (Vercel)** | _Add deployed URL here (e.g. `https://taskflow.vercel.app`)_ |
-| **Backend API (Render)** | _Add deployed URL here (e.g. `https://taskflow-api.onrender.com/api`)_ |
-| **Swagger Docs** | _Add deployed URL here (e.g. `https://taskflow-api.onrender.com/api-docs`)_ |
+| **Frontend (Render Static Site)** | https://taskflow-app-mnw1.onrender.com |
+| **Backend API (Render Web Service)** | https://taskflow-api-nusj.onrender.com/api |
+| **Swagger Docs** | https://taskflow-api-nusj.onrender.com/api-docs |
 
 ---
 
